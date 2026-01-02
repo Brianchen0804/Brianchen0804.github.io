@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文大美食食堂 - 點餐系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .banner {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ffc3e1 100%), url('banner.png') center/cover;
+            background-blend-mode: overlay;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .banner-content h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .info-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-section {
+            padding: 40px 30px;
+        }
+
+        .menu-section h2 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .menu-item-image {
+            width: 100%;
+            height: 250px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .menu-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .menu-item-content {
+            padding: 20px;
+        }
+
+        .menu-item-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .menu-item-desc {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .menu-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-item-price {
+            font-size: 1.5em;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: background 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: #2980b9;
+        }
+
+        .quantity-display {
+            width: 40px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .cart-section {
+            background: #ecf0f1;
+            padding: 30px;
+            border-top: 3px solid #3498db;
+        }
+
+        .cart-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .cart-items {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 100px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-total {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background: #229954;
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: #95a5a6;
+            padding: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .banner-content h1 {
+                font-size: 2em;
+            }
+
+            .info-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="banner">
+            <div class="banner-content">
+                <h1>文大美食食堂</h1>
+                <p>傳統美味，用心料理</p>
+            </div>
+        </div>
+
+        <div class="info-bar">
+            <div class="info-item">
+                <span>📍</span>
+                <span>地址:臺北市11114陽明山華岡路55號</span>
+            </div>
+            <div class="info-item">
+                <span>📞</span>
+                <span>電話: 23334445</span>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <h2>🍜 精選菜單</h2>
+            <div class="menu-grid" id="menuGrid"></div>
+            
+            <h2 style="margin-top: 60px;">🥤 飲料專區</h2>
+            <div class="menu-grid" id="drinkGrid"></div>
+        </div>
+
+        <div class="cart-section">
+            <h2>🛒 我的餐點</h2>
+            <div class="cart-items" id="cartItems">
+                <div class="empty-cart">購物車是空的，快來點餐吧！</div>
+            </div>
+            <div class="cart-total">
+                <span>總計:</span>
+                <span id="totalPrice">NT$0</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">送出訂單</button>
+        </div>
+    </div>
+
+    <script>
+        const menuData = [
+            {
+                name: '牛肉麵',
+                description: '川味牛肉五塊加上刀切麵',
+                price: 120,
+                image: '牛肉麵.png',
+                category: 'food'
+            },
+            {
+                name: '牛肉蛋炒飯',
+                description: '特製黑胡椒牛肩肉炒飯',
+                price: 90,
+                image: '牛肉蛋炒飯.png',
+                category: 'food'
+            },
+            {
+                name: '台南滷肉飯',
+                description: '傳統台式滷肉飯加上黃瓜片',
+                price: 50,
+                image: '台南滷肉飯.png',
+                category: 'food'
+            },
+            {
+                name: '頂級陽春麵',
+                description: '簡單美味的陽春麵加上一顆龅魚',
+                price: 60,
+                image: '頂級陽春麵.png',
+                category: 'food'
+            },
+            {
+                name: '功夫麵',
+                description: '用魚肉製作的麵條加上精燉的豬骨湯',
+                price: 60,
+                image: '功夫麵.png',
+                category: 'food'
+            }
+        ];
+
+        const drinkData = [
+            {
+                name: '可樂',
+                description: '冰涼暢快的可口可樂',
+                price: 35,
+                image: '可樂.png',
+                category: 'drink'
+            },
+            {
+                name: '雪碧',
+                description: '清爽檸檬風味汽水',
+                price: 35,
+                image: '雪碧.png',
+                category: 'drink'
+            },
+            {
+                name: '冬瓜茶',
+                description: '古早味冬瓜茶',
+                price: 30,
+                image: '冬瓜茶.png',
+                category: 'drink'
+            },
+            {
+                name: '紅茶',
+                description: '經典台式紅茶',
+                price: 30,
+                image: '紅茶.png',
+                category: 'drink'
+            }
+        ];
+
+        let cart = {};
+
+        function renderMenu() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = menuData.map((item, index) => `
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'font-size:3em\'>🍜</span>'">
+                    </div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-title">${item.name}</div>
+                        <div class="menu-item-desc">${item.description}</div>
+                        <div class="menu-item-footer">
+                            <div class="menu-item-price">NT${item.price}</div>
+                            <div class="quantity-control">
+                                <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                                <span class="quantity-display" id="qty-${index}">0</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const drinkGrid = document.getElementById('drinkGrid');
+            drinkGrid.innerHTML = drinkData.map((item, index) => {
+                const drinkIndex = menuData.length + index;
+                return `
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        <img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'font-size:3em\'>🥤</span>'">
+                    </div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-title">${item.name}</div>
+                        <div class="menu-item-desc">${item.description}</div>
+                        <div class="menu-item-footer">
+                            <div class="menu-item-price">NT${item.price}</div>
+                            <div class="quantity-control">
+                                <button class="quantity-btn" onclick="updateQuantity(${drinkIndex}, -1)">-</button>
+                                <span class="quantity-display" id="qty-${drinkIndex}">0</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${drinkIndex}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function updateQuantity(index, change) {
+            const allItems = [...menuData, ...drinkData];
+            const item = allItems[index];
+            if (!cart[index]) {
+                cart[index] = { ...item, quantity: 0 };
+            }
+            cart[index].quantity += change;
+            
+            if (cart[index].quantity <= 0) {
+                cart[index].quantity = 0;
+                delete cart[index];
+            }
+            
+            document.getElementById(`qty-${index}`).textContent = cart[index]?.quantity || 0;
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const totalPrice = document.getElementById('totalPrice');
+            
+            const items = Object.values(cart).filter(item => item.quantity > 0);
+            
+            if (items.length === 0) {
+                cartItems.innerHTML = '<div class="empty-cart">購物車是空的，快來點餐吧！</div>';
+                totalPrice.textContent = 'NT$0';
+                return;
+            }
+            
+            cartItems.innerHTML = items.map(item => `
+                <div class="cart-item">
+                    <span>${item.name} x ${item.quantity}</span>
+                    <span style="font-weight: bold; color: #e74c3c;">NT$${item.price * item.quantity}</span>
+                </div>
+            `).join('');
+            
+            const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            totalPrice.textContent = `NT$${total}`;
+        }
+
+        function checkout() {
+            const items = Object.values(cart).filter(item => item.quantity > 0);
+            if (items.length === 0) {
+                alert('購物車是空的！請先選擇餐點。');
+                return;
+            }
+            
+            const orderSummary = items.map(item => 
+                `${item.name} x ${item.quantity} = NT$${item.price * item.quantity}`
+            ).join('\n');
+            
+            const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            alert(`訂單確認:\n\n${orderSummary}\n\n總計: NT$${total}\n\n感謝您的訂購！我們將盡快為您準備餐點。`);
+            
+            cart = {};
+            renderMenu();
+            updateCart();
+        }
+
+        renderMenu();
+    </script>
+</body>
+</html>
